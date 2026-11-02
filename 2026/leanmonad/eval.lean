@@ -28,3 +28,68 @@ def eval : Expr → Option Int
 
 #eval eval (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
 #eval eval (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
+
+def withSome {α β : Type}
+    (result : Option α) (onSuccess : α → Option β) : Option β :=
+  match result with
+  | none => none
+  | some x => onSuccess x
+
+-- Rewriting eval using withSome
+def evalWithSome : Expr → Option Int
+  | .num n => some n
+  | .add a b =>
+      withSome (evalWithSome a) (fun x =>
+        withSome (evalWithSome b) (fun y =>
+          some (x + y)))
+  | .div a b =>
+      withSome (evalWithSome a) (fun x =>
+        withSome (evalWithSome b) (fun y =>
+          safeDiv x y))
+
+#eval evalWithSome (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
+#eval evalWithSome (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
+
+infixl:55 " >>? " => withSome
+
+def evalOp : Expr → Option Int
+  | .num n => some n
+  | .add a b =>
+    evalOp a >>? fun x =>
+    evalOp b >>? fun y =>
+    some (x + y)
+  | .div a b =>
+    evalOp a >>? fun x =>
+    evalOp b >>? fun y =>
+    safeDiv x y
+
+#eval evalOp (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
+#eval evalOp (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
+
+def evalBind : Expr → Option Int
+  | .num n => some n
+  | .add a b =>
+    evalBind a >>= fun x =>
+    evalBind b >>= fun y =>
+    some (x + y)
+  | .div a b =>
+    evalBind a >>= fun x =>
+    evalBind b >>= fun y =>
+    safeDiv x y
+
+#eval evalBind (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
+#eval evalBind (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
+
+def evalDo : Expr → Option Int
+  | .num n => some n
+  | .add a b => do
+    let x ← evalDo a
+    let y ← evalDo b
+    some (x + y)
+  | .div a b => do
+    let x ← evalDo a
+    let y ← evalDo b
+    safeDiv x y
+
+#eval evalDo (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
+#eval evalDo (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
