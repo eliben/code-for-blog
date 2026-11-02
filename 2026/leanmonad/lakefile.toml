@@ -1,0 +1,7 @@
+name = "leanmonad"
+version = "0.1.0"
+defaultTargets = ["leanmonad"]
+
+[[lean_exe]]
+name = "leanmonad"
+root = "Main"
