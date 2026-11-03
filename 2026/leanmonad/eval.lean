@@ -93,3 +93,27 @@ def evalDo : Expr → Option Int
 
 #eval evalDo (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
 #eval evalDo (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
+
+-- eval generic on the monad, can work.
+def evalM {m : Type → Type} [Monad m]
+    (div : Int → Int → m Int) : Expr → m Int
+  | .num n => pure n
+  | .add a b =>
+    do
+      let x ← evalM div a
+      let y ← evalM div b
+      pure (x + y)
+  | .div a b =>
+    do
+      let x ← evalM div a
+      let y ← evalM div b
+      div x y
+
+#eval evalM safeDiv (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
+#eval evalM safeDiv (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
+
+def safeDivExc (x y : Int) : Except String Int :=
+  if y == 0 then .error "division by zero" else .ok (x / y)
+
+#eval evalM safeDivExc (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
+#eval evalM safeDivExc (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
