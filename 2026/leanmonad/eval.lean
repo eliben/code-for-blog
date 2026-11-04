@@ -29,8 +29,7 @@ def eval : Expr → Option Int
 #eval eval (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
 #eval eval (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
 
-def withSome {α β : Type}
-    (result : Option α) (onSuccess : α → Option β) : Option β :=
+def withSome (result : Option α) (onSuccess : α → Option β) : Option β :=
   match result with
   | none => none
   | some x => onSuccess x
@@ -117,3 +116,35 @@ def safeDivExc (x y : Int) : Except String Int :=
 
 #eval evalM safeDivExc (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
 #eval evalM safeDivExc (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
+
+structure LoggedOption (α : Type) where
+  value : Option α
+  log : List String
+
+instance : Monad LoggedOption where
+  pure x := ⟨some x, []⟩
+  bind v next :=
+    match v.value with
+    | none => ⟨none, v.log⟩
+    | some x =>
+      let nextResult := next x
+      ⟨nextResult.value, v.log ++ nextResult.log⟩
+
+def logResult (msg : String) (v : Option α) : LoggedOption α :=
+  ⟨v, [msg]⟩
+
+def evalLogged : Expr → LoggedOption Int
+  | .num n => pure n
+  | .add a b => do
+    let x ← evalLogged a
+    let y ← evalLogged b
+    logResult s!"adding {x} and {y}" (some (x + y))
+  | .div a b => do
+    let x ← evalLogged a
+    let y ← evalLogged b
+    match y with
+    | 0 => logResult s!"dividing {x} by zero" none
+    | _ => logResult s!"dividing {x} by {y}" (some (x / y))
+
+#eval evalLogged (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
+#eval evalLogged (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
