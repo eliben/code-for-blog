@@ -130,21 +130,92 @@ instance : Monad LoggedOption where
       let nextResult := next x
       ⟨nextResult.value, v.log ++ nextResult.log⟩
 
-def logResult (msg : String) (v : Option α) : LoggedOption α :=
-  ⟨v, [msg]⟩
-
 def evalLogged : Expr → LoggedOption Int
   | .num n => pure n
   | .add a b => do
     let x ← evalLogged a
     let y ← evalLogged b
-    logResult s!"adding {x} and {y}" (some (x + y))
+    ⟨some (x + y), [s!"adding {x} and {y}"]⟩
   | .div a b => do
     let x ← evalLogged a
     let y ← evalLogged b
     match y with
-    | 0 => logResult s!"dividing {x} by zero" none
-    | _ => logResult s!"dividing {x} by {y}" (some (x / y))
+    | 0 => ⟨none, [s!"dividing {x} by zero"]⟩
+    | _ => ⟨some (x / y), [s!"dividing {x} by {y}"]⟩
 
 #eval evalLogged (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
 #eval evalLogged (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
+
+-- Adding variables: a monad with state and failure.
+inductive ExprV where
+  | num : Int → ExprV
+  | add : ExprV → ExprV → ExprV
+  | div : ExprV → ExprV → ExprV
+  | store : String → ExprV → ExprV
+  | load : String → ExprV
+
+abbrev Vars := List (String × Int)
+
+-- The classical State monad represents a computation as σ → (α × σ): it takes
+-- an initial state and returns a value and a final state. Here σ is Vars, and
+-- Option adds failure: a failed computation (e.g. division by zero or looking
+-- up a variable that doesn't exist) returns neither a value nor a state.
+structure EvalM (α : Type) where
+  run : Vars → Option (α × Vars)
+
+instance : Monad EvalM where
+  pure x := ⟨fun vars => some (x, vars)⟩
+  bind action next := ⟨fun vars =>
+    match action.run vars with
+    | none => none
+    | some (x, vars') => (next x).run vars'⟩
+
+def evalState : ExprV → EvalM Int
+  | .num n => pure n
+  | .add a b => do
+    let x ← evalState a
+    let y ← evalState b
+    pure (x + y)
+  | .div a b => do
+    let x ← evalState a
+    let y ← evalState b
+    ⟨fun vars => (safeDiv x y).map (fun value => (value, vars))⟩
+  | .load name =>
+    ⟨fun vars => do
+      let value ← vars.lookup name
+      pure (value, vars)⟩
+  | .store name rhs => do
+    let value ← evalState rhs
+    ⟨fun vars =>
+      let vars' := (name, value) :: vars.filter (fun p => p.1 != name)
+      some (value, vars')⟩
+
+#eval (evalState (.add (.num 4) (.div (.num 6) (.num 2)))).run []
+#eval (evalState (.store "x" (.add (.load "x") (.num 3)))).run [("x", 4)]
+
+-- (x := 12) + (x / 3): the right operand sees the left operand's assignment.
+#eval (evalState
+  (.add (.store "x" (.num 12))
+        (.div (.load "x") (.num 3)))).run []
+
+#eval (evalState (.load "missing")).run []
+#eval (evalState (.div (.num 6) (.num 0))).run []
+
+-- Tracing evaluation with IO: print each operation as it executes.
+def evalIO : Expr → IO (Option Int)
+  | .num n => pure (some n)
+  | .add a b => do
+    let some x ← evalIO a | return none
+    let some y ← evalIO b | return none
+    IO.println s!"adding {x} and {y}"
+    pure (some (x + y))
+  | .div a b => do
+    let some x ← evalIO a | return none
+    let some y ← evalIO b | return none
+    IO.println s!"dividing {x} by {y}"
+    pure (if y == 0 then none else some (x / y))
+
+#eval evalIO (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
+
+-- The failed division returns none and skips the outer addition.
+#eval evalIO (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
