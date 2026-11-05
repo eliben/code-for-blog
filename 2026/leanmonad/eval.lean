@@ -202,20 +202,21 @@ def evalState : ExprV → EvalM Int
 #eval (evalState (.div (.num 6) (.num 0))).run []
 
 -- Tracing evaluation with IO: print each operation as it executes.
-def evalIO : Expr → IO (Option Int)
-  | .num n => pure (some n)
+-- OptionT propagates failure; .run exposes the IO (Option Int) action.
+def evalIO : Expr → OptionT IO Int
+  | .num n => pure n
   | .add a b => do
-    let some x ← evalIO a | return none
-    let some y ← evalIO b | return none
+    let x ← evalIO a
+    let y ← evalIO b
     IO.println s!"adding {x} and {y}"
-    pure (some (x + y))
+    pure (x + y)
   | .div a b => do
-    let some x ← evalIO a | return none
-    let some y ← evalIO b | return none
+    let x ← evalIO a
+    let y ← evalIO b
     IO.println s!"dividing {x} by {y}"
-    pure (if y == 0 then none else some (x / y))
+    OptionT.mk (pure (safeDiv x y))
 
-#eval evalIO (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
+#eval (evalIO (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))).run
 
 -- The failed division returns none and skips the outer addition.
-#eval evalIO (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
+#eval (evalIO (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))).run
