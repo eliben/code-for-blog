@@ -26,8 +26,8 @@ def eval : Expr → Option Int
       | none => none
       | some y => safeDiv x y
 
-#eval eval (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
-#eval eval (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
+#eval eval (.add (.num 4) (.div (.num 6) (.num 2)))
+#eval eval (.add (.num 4) (.div (.num 6) (.num 0)))
 
 def withSome (result : Option α) (onSuccess : α → Option β) : Option β :=
   match result with
@@ -46,8 +46,8 @@ def evalWithSome : Expr → Option Int
         withSome (evalWithSome b) (fun y =>
           safeDiv x y))
 
-#eval evalWithSome (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 2)))
-#eval evalWithSome (Expr.add (Expr.num 4) (Expr.div (Expr.num 6) (Expr.num 0)))
+#eval evalWithSome (.add (.num 4) (.div (.num 6) (.num 2)))
+#eval evalWithSome (.add (.num 4) (.div (.num 6) (.num 0)))
 
 infixl:55 " >>? " => withSome
 
