@@ -12,7 +12,6 @@
 # Add --plot to display the signal and DFT plots.
 # Requires NumPy and Matplotlib.
 #
-#
 # Eli Bendersky [https://eli.thegreenplace.net]
 # This code is in the public domain.
 import argparse
@@ -67,8 +66,15 @@ def plot_signal(x, title="t[n]"):
     fig.subplots_adjust(left=0.06, right=0.94, bottom=0.09, top=0.91)
     ax.set_facecolor("#fbfbfb")
     ax.plot(
-        n, x, "o", color="#1f77b4", alpha=0.65,
-        markersize=6.5, markeredgewidth=0, clip_on=False, zorder=3,
+        n,
+        x,
+        "o",
+        color="#1f77b4",
+        alpha=0.65,
+        markersize=6.5,
+        markeredgewidth=0,
+        clip_on=False,
+        zorder=3,
     )
     ax.set_xlim(0, len(x))
     ax.set_ylim(-2, 2)
@@ -97,7 +103,11 @@ def plot_dft(X, title="DFT coefficients"):
     phase = np.angle(X[nonzero])
 
     fig, axes = plt.subplots(
-        2, 1, sharex=True, figsize=(7.6, 6), constrained_layout=True,
+        2,
+        1,
+        sharex=True,
+        figsize=(7.6, 6),
+        constrained_layout=True,
         facecolor="#f7f7f7",
     )
     fig.suptitle(title, color="#555", fontsize=12)
@@ -109,8 +119,12 @@ def plot_dft(X, title="DFT coefficients"):
         if len(bins):
             markers, stems, _ = ax.stem(bins, values, basefmt=" ")
             plt.setp(
-                markers, color="#1f77b4", alpha=0.65, markersize=6.5,
-                markeredgewidth=0, zorder=3,
+                markers,
+                color="#1f77b4",
+                alpha=0.65,
+                markersize=6.5,
+                markeredgewidth=0,
+                zorder=3,
             )
             plt.setp(stems, color="#1f77b4", alpha=0.65, linewidth=1)
         ax.set_facecolor("#fbfbfb")
@@ -162,7 +176,9 @@ def explore_spectral_leakage(x, sample_count=10, *, plot=False):
 
 def main():
     parser = argparse.ArgumentParser(description="Compare sampled triangle DFTs.")
-    parser.add_argument("--plot", action="store_true", help="display signal and DFT plots")
+    parser.add_argument(
+        "--plot", action="store_true", help="display signal and DFT plots"
+    )
     args = parser.parse_args()
 
     # One period of t_d[n] = t(n/3), starting at n = 0.
@@ -177,10 +193,10 @@ def main():
     np.testing.assert_allclose(X_fft, X, atol=1e-12, rtol=0)
     np.testing.assert_allclose(X_fft, X_matrix, atol=1e-12, rtol=0)
 
-    print("Samples:", x)
+    print("Samples:", np.array2string(x, precision=3, floatmode="fixed"))
     print("\n k          Re X[k]          Im X[k]")
     for k, value in enumerate(X):
-        print(f"{k:2d} {value.real:17.10f} {value.imag:17.10f}")
+        print(f"{k:2d} {value.real:17.3f} {value.imag:17.3f}")
 
     # Real samples imply conjugate symmetry: X[N-k] = conjugate(X[k]).
     # This triangle also has odd symmetry, so its nonzero coefficients
@@ -211,9 +227,7 @@ def main():
     # Matrix inverse DFT: rows are sample indices n, columns are bins k.
     reconstructed_matrix = idft_via_matrix(X)
     np.testing.assert_allclose(reconstructed_matrix, x, atol=1e-12, rtol=0)
-    np.testing.assert_allclose(
-        reconstructed_matrix, reconstructed, atol=1e-12, rtol=0
-    )
+    np.testing.assert_allclose(reconstructed_matrix, reconstructed, atol=1e-12, rtol=0)
 
     # The same reconstruction, explicitly using the post's three real sines.
     # It is exact at integer n. Evaluating this expression between samples
@@ -230,7 +244,7 @@ def main():
 
     print("\n n              x[n]     Re matrix IDFT     Im matrix IDFT")
     for n, (sample, value) in enumerate(zip(x, reconstructed_matrix)):
-        print(f"{n:2d} {sample:17.10f} {value.real:18.10f} {value.imag:18.2e}")
+        print(f"{n:2d} {sample:17.3f} {value.real:18.3f} {value.imag:18.3f}")
 
     print("\nDFT matches the post's coefficients.")
     print(
