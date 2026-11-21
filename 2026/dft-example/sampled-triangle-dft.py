@@ -3,23 +3,20 @@
 # Compute the same frequency coefficients using a direct sum, a matrix
 # of powers of a root of unity, and NumPy's FFT. Check their agreement,
 # compare with the post's analytical coefficients, and reconstruct the
-# amples using a direct inverse DFT, the inverse DFT matrix, and the
+# samples using a direct inverse DFT, the inverse DFT matrix, and the
 # post's real sine series. Compare the reconstructed samples with the input.
-# Plot the original signal over one period and the DFT magnitude and phase.
-# Explore spectral leakage by plotting the first 10 samples and their DFT,
-# and checking reconstruction of those retained samples.
+#
+# x[n] denotes time samples; X[k] denotes frequency coefficients.
 #
 # Run with: python3 sampled-triangle-dft.py
+# Add --plot to display the signal and DFT plots.
 # Requires NumPy and Matplotlib.
-#
-# x[n] denotes time samples; X[k] denotes frequency coefficients. Although
-# the DFT uses complex coefficients, conjugate pairs in the inverse DFT
-# combine to reconstruct real samples. For this odd triangle, those pairs
-# give exactly the real sine series derived in the post.
 #
 #
 # Eli Bendersky [https://eli.thegreenplace.net]
 # This code is in the public domain.
+import argparse
+
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -140,8 +137,8 @@ def plot_dft(X, title="DFT coefficients"):
     return fig, axes
 
 
-def explore_spectral_leakage(x, sample_count=10):
-    """Plot a truncated signal and its DFT; return coefficients and reconstruction."""
+def explore_spectral_leakage(x, sample_count=10, *, plot=False):
+    """Check a truncated signal's DFT and reconstruction, optionally plotting them."""
     if not 1 <= sample_count <= len(x):
         raise ValueError("sample_count must be between 1 and len(x)")
     retained = x[:sample_count]
@@ -157,12 +154,17 @@ def explore_spectral_leakage(x, sample_count=10):
         f"{np.max(np.abs(reconstructed - retained)):.2e}"
     )
 
-    plot_signal(retained, title=f"First {N} triangle samples")
-    plot_dft(X, title=f"DFT of the first {N} triangle samples")
+    if plot:
+        plot_signal(retained, title=f"First {N} triangle samples")
+        plot_dft(X, title=f"DFT of the first {N} triangle samples")
     return X, reconstructed
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Compare sampled triangle DFTs.")
+    parser.add_argument("--plot", action="store_true", help="display signal and DFT plots")
+    args = parser.parse_args()
+
     # One period of t_d[n] = t(n/3), starting at n = 0.
     x = np.array([0, 1, 2, 3, 2, 1, 0, -1, -2, -3, -2, -1]) / 3
     N = len(x)
@@ -252,10 +254,12 @@ def main():
         f"{np.max(np.abs(reconstructed_matrix - x)):.2e}"
     )
 
-    plot_signal(x)
-    plot_dft(X, title="DFT of the sampled triangle")
-    explore_spectral_leakage(x)
-    plt.show()
+    if args.plot:
+        plot_signal(x)
+        plot_dft(X, title="DFT of the sampled triangle")
+    explore_spectral_leakage(x, plot=args.plot)
+    if args.plot:
+        plt.show()
 
 
 if __name__ == "__main__":
