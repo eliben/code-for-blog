@@ -1,0 +1,42 @@
+-- The length is part of the type: nil has length 0, and cons adds 1.
+inductive Vect (α : Type u) : Nat → Type u where
+  | nil : Vect α 0
+  | cons : α → Vect α n → Vect α (n + 1)
+  deriving Repr
+
+-- Definitions up to `end Vect` get the Vect prefix (e.g. Vect.zipWith), while
+-- we can use their short names inside the namespace. Placing functions here
+-- also lets Lean resolve dot notation like sums.toList as Vect.toList sums.
+namespace Vect
+
+-- Both inputs must have the same length n; the result also has length n.
+def zipWith (f : α → β → γ) : Vect α n → Vect β n → Vect γ n
+  | .nil, .nil => .nil
+  | .cons x xs, .cons y ys => .cons (f x y) (zipWith f xs ys)
+
+-- Lists make the evaluation output easier to read.
+def toList : Vect α n → List α
+  | .nil => []
+  | .cons x xs => x :: toList xs
+
+end Vect
+
+def xs : Vect Nat 3 := .cons 1 (.cons 2 (.cons 3 .nil))
+def ys : Vect Nat 3 := .cons 10 (.cons 20 (.cons 30 .nil))
+def labels : Vect String 3 := .cons "a" (.cons "b" (.cons "c" .nil))
+
+-- The annotation checks that zipWith preserves the length.
+def sums : Vect Nat 3 := Vect.zipWith (· + ·) xs ys
+
+#eval sums.toList                                  -- [11, 22, 33]
+#eval (Vect.zipWith (· * ·) xs ys).toList          -- [10, 40, 90]
+#eval (Vect.zipWith Prod.mk xs labels).toList       -- [(1, "a"), (2, "b"), (3, "c")]
+#eval (Vect.zipWith (fun n s => s ++ toString n) xs labels).toList
+-- ["a1", "b2", "c3"]
+
+#eval (Vect.zipWith Nat.add .nil .nil).toList       -- []
+#eval (Vect.zipWith Nat.add (.cons 7 .nil) (.cons 8 .nil)).toList
+-- [15]
+
+-- Uncomment to see a type error: the second vector has length 1, not 3.
+-- #check Vect.zipWith Nat.add xs (.cons 10 .nil)

@@ -1,0 +1,7 @@
+name = "leandep-samples"
+version = "0.1.0"
+defaultTargets = ["leandep-samples"]
+
+[[lean_exe]]
+name = "leandep-samples"
+root = "Main"
