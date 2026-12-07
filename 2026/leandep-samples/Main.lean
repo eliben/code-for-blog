@@ -9,6 +9,12 @@ inductive Vect (α : Type u) : Nat → Type u where
 -- also lets Lean resolve dot notation like sums.toList as Vect.toList sums.
 namespace Vect
 
+-- Create n copies of x; the result's length depends on the argument n.
+def replicate {α : Type} (n : Nat) (x : α) : Vect α n :=
+  match n with
+  | 0 => .nil
+  | n + 1 => .cons x (replicate n x)
+
 -- Both inputs must have the same length n; the result also has length n.
 def zipWith (f : α → β → γ) : Vect α n → Vect β n → Vect γ n
   | .nil, .nil => .nil
@@ -29,7 +35,8 @@ def labels : Vect String 3 := .cons "a" (.cons "b" (.cons "c" .nil))
 def sums : Vect Nat 3 := Vect.zipWith (· + ·) xs ys
 
 #eval sums.toList                                  -- [11, 22, 33]
-#eval (Vect.zipWith (· * ·) xs ys).toList          -- [10, 40, 90]
+#eval (Vect.zipWith (· * ·) xs (Vect.replicate 3 10)).toList
+-- [10, 20, 30]
 #eval (Vect.zipWith Prod.mk xs labels).toList       -- [(1, "a"), (2, "b"), (3, "c")]
 #eval (Vect.zipWith (fun n s => s ++ toString n) xs labels).toList
 -- ["a1", "b2", "c3"]
