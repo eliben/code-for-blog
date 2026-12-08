@@ -1,5 +1,5 @@
 -- The length is part of the type: nil has length 0, and cons adds 1.
-inductive Vect (α : Type u) : Nat → Type u where
+inductive Vect (α : Type) : Nat → Type where
   | nil : Vect α 0
   | cons : α → Vect α n → Vect α (n + 1)
   deriving Repr
