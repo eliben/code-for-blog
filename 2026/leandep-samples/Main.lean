@@ -47,3 +47,13 @@ def sums : Vect Nat 3 := Vect.zipWith (· + ·) xs ys
 
 -- Uncomment to see a type error: the second vector has length 1, not 3.
 -- #check Vect.zipWith Nat.add xs (.cons 10 .nil)
+
+def nums : Vect Nat 3 := .cons 0 (.cons 1 (.cons 3 .nil))
+def fs3 : Vect String 3 := .cons "fee" (.cons "fi" (.cons "fo" .nil))
+
+#eval (Vect.zipWith Prod.mk nums fs3).toList
+
+def fs4 : Vect String 4 := .cons "fee" (.cons "fi" (.cons "fo" (.cons "fa" .nil)))
+
+-- Uncomment to see a type error
+-- #eval (Vect.zipWith Prod.mk nums fs4).toList
