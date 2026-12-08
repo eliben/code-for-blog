@@ -56,4 +56,16 @@ def fs3 : Vect String 3 := .cons "fee" (.cons "fi" (.cons "fo" .nil))
 def fs4 : Vect String 4 := .cons "fee" (.cons "fi" (.cons "fo" (.cons "fa" .nil)))
 
 -- Uncomment to see a type error
--- #eval (Vect.zipWith Prod.mk nums fs4).toList
+--#eval (Vect.zipWith Prod.mk nums fs4).toList
+
+def makePairs (n : Nat) : Vect (Nat × Nat) n :=
+  let a := Vect.replicate n 10
+  let b := Vect.replicate n 20
+  Vect.zipWith Prod.mk a b
+
+#eval (makePairs 4).toList
+-- [(10, 20), (10, 20), (10, 20), (10, 20)]
+
+def main (args : List String) : IO Unit := do
+  let n := args.head!.toNat!
+  IO.println (repr ((makePairs n).toList))
