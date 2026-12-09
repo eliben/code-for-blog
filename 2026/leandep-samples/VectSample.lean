@@ -15,6 +15,12 @@ def replicate {α : Type} (n : Nat) (x : α) : Vect α n :=
   | 0 => .nil
   | n + 1 => .cons x (replicate n x)
 
+-- Duplicate each element: each input cons produces two output cons cells.
+def duplicate {α : Type} {n : Nat} (xs : Vect α n) : Vect α (2 * n) :=
+  match xs with
+  | .nil => .nil
+  | .cons x rest => .cons x (.cons x (duplicate rest))
+
 -- Both inputs must have the same length n; the result also has length n.
 def zipWith (f : α → β → γ) : Vect α n → Vect β n → Vect γ n
   | .nil, .nil => .nil
@@ -58,14 +64,18 @@ def fs4 : Vect String 4 := .cons "fee" (.cons "fi" (.cons "fo" (.cons "fa" .nil)
 -- Uncomment to see a type error
 --#eval (Vect.zipWith Prod.mk nums fs4).toList
 
-def makePairs (n : Nat) : Vect (Nat × Nat) n :=
-  let a := Vect.replicate n 10
-  let b := Vect.replicate n 20
-  Vect.zipWith Prod.mk a b
-
-#eval (makePairs 4).toList
+#eval (Vect.zipWith Prod.mk (Vect.replicate 4 10) (Vect.replicate 4 20)).toList
 -- [(10, 20), (10, 20), (10, 20), (10, 20)]
+
+#eval ys.duplicate.toList                          -- [10, 10, 20, 20, 30, 30]
+#eval (Vect.replicate 0 10).duplicate.toList        -- []
+
+-- Both inputs have length 6: duplicate doubles the length of ys.
+#eval (Vect.zipWith Nat.add ys.duplicate (Vect.replicate 6 1)).toList
+-- [11, 11, 21, 21, 31, 31]
 
 def main (args : List String) : IO Unit := do
   let n := args.head!.toNat!
-  IO.println (repr ((makePairs n).toList))
+  let a := Vect.replicate n 10
+  let b := Vect.replicate n 20
+  IO.println (repr ((Vect.zipWith Prod.mk a b).toList))
