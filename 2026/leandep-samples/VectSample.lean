@@ -21,6 +21,13 @@ def duplicate {α : Type} {n : Nat} (xs : Vect α n) : Vect α (2 * n) :=
   | .nil => .nil
   | .cons x rest => .cons x (.cons x (duplicate rest))
 
+-- Concatenating vectors adds their lengths.
+def append {α : Type} {m n : Nat} (xs : Vect α m) (ys : Vect α n) :
+    Vect α (n + m) :=
+  match xs with
+  | .nil => ys
+  | .cons x rest => .cons x (append rest ys)
+
 -- Both inputs must have the same length n; the result also has length n.
 def zipWith (f : α → β → γ) : Vect α n → Vect β n → Vect γ n
   | .nil, .nil => .nil
