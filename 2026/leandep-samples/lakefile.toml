@@ -1,7 +1,11 @@
 name = "leandep-samples"
 version = "0.1.0"
-defaultTargets = ["vect-sample"]
+defaultTargets = ["vect-sample", "vector-sample"]
 
 [[lean_exe]]
 name = "vect-sample"
 root = "VectSample"
+
+[[lean_exe]]
+name = "vector-sample"
+root = "VectorSample"

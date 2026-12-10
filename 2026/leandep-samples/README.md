@@ -4,17 +4,22 @@
 `Vect.zipWith` requires both inputs to have the same length and preserves that
 length in its result.
 
-Run the sample's `#eval` checks:
+`VectorSample.lean` uses Lean's built-in `Vector` with `#v[...]` literals and
+`Vector.zipWith` to demonstrate the same length guarantees.
+
+Run the samples' `#eval` checks:
 
 ```sh
 lake env lean VectSample.lean
+lake env lean VectorSample.lean
 ```
 
-Build and run the executable:
+Build and run the executables:
 
 ```sh
 lake build
 lake exe vect-sample 4
+lake exe vector-sample
 ```
 
-The argument is the vector length.
+The argument to `vect-sample` is the vector length.
