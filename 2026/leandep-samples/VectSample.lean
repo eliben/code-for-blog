@@ -28,6 +28,15 @@ def append {α : Type} {m n : Nat} (xs : Vect α m) (ys : Vect α n) :
   | .nil => ys
   | .cons x rest => .cons x (append rest ys)
 
+-- Zero-based indexing requires a proof that i is less than the vector's length.
+def getAt {α : Type} {n : Nat} (xs : Vect α n) (i : Nat) (h : i < n) : α :=
+  match xs, i with
+  | .nil, _ => nomatch h -- No natural number is less than 0.
+  | .cons x _, 0 => x
+  | .cons _ rest, i + 1 =>
+      -- A proof of i + 1 < k + 1 gives i < k for the recursive call.
+      getAt rest i (Nat.lt_of_succ_lt_succ h)
+
 -- Both inputs must have the same length n; the result also has length n.
 def zipWith (f : α → β → γ) : Vect α n → Vect β n → Vect γ n
   | .nil, .nil => .nil
@@ -80,6 +89,14 @@ def fs4 : Vect String 4 := .cons "fee" (.cons "fi" (.cons "fo" (.cons "fa" .nil)
 -- Both inputs have length 6: duplicate doubles the length of ys.
 #eval (Vect.zipWith Nat.add ys.duplicate (Vect.replicate 6 1)).toList
 -- [11, 11, 21, 21, 31, 31]
+
+-- decide proves these concrete bounds while Lean checks the calls.
+#eval xs.getAt 0 (by decide)                       -- 1
+#eval xs.getAt 2 (by decide)                       -- 3
+#eval labels.getAt 1 (by decide)                   -- "b"
+
+-- Uncomment to see a rejected call: decide cannot prove the false bound 3 < 3.
+-- #eval xs.getAt 3 (by decide)
 
 def main (args : List String) : IO Unit := do
   let n := args.head!.toNat!
