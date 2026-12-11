@@ -33,18 +33,50 @@ instance [Mul R] [Add R] [OfNat R 0] :
 -/
 
 -- #m[...] separates entries with commas and rows with semicolons.
-def a : Matrix Int 2 3 := #m[1, 2, 3; 4, 5, 6]
-def b : Matrix Int 3 2 := #m[7, 8; 9, 10; 11, 12]
+def a : Matrix Int 3 4 := #m[1, 2, 3, 4;
+                           5, 6, 7, 8;
+                           9, 10, 11, 12]
+def b : Matrix Int 4 3 := #m[1, 0, 2;
+                           0, 1, 3;
+                           1, 1, 0;
+                           2, 0, 1]
 
--- (2 × 3) * (3 × 2) produces a 2 × 2 matrix.
-def product : Matrix Int 2 2 := a * b
+-- (3 × 4) * (4 × 3) produces a 3 × 3 matrix.
+def product : Matrix Int 3 3 := a * b
 
 #eval product
--- #m[ 58,  64;
---    139, 154]
+-- #m[12,  5, 12;
+--    28, 13, 36;
+--    44, 21, 60]
 
--- Uncomment to see a type error: the inner dimensions 3 and 2 do not match.
+-- Transpose swaps the dimensions: 3 × 4 becomes 4 × 3.
+#eval (a.transpose : Matrix Int 4 3)
+-- #m[1, 5,  9;
+--    2, 6, 10;
+--    3, 7, 11;
+--    4, 8, 12]
+
+-- Addition and subtraction operate entry by entry on matrices of the same size.
+#eval a + a
+-- #m[ 2,  4,  6,  8;
+--    10, 12, 14, 16;
+--    18, 20, 22, 24]
+#eval a - a
+-- #m[0, 0, 0, 0;
+--    0, 0, 0, 0;
+--    0, 0, 0, 0]
+
+-- A 3 × 4 matrix takes a length-4 column vector to a length-3 vector.
+#eval (a * (#v[1, 0, 0, 1] : Vector Int 4) : Vector Int 3)
+-- #v[5, 13, 21]
+
+-- Right multiplication by the 4 × 4 identity leaves a unchanged.
+#eval a * Matrix.identity (R := Int) 4 == a        -- true
+
+-- Uncomment to see a type error: the inner dimensions 4 and 3 do not match.
 -- #check a * a
+-- Addition requires identical dimensions, not 3 × 4 and 4 × 3.
+-- #check a + b
 
 def main : IO Unit :=
   IO.println (repr product)
