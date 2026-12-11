@@ -1,6 +1,11 @@
 name = "leandep-samples"
 version = "0.1.0"
-defaultTargets = ["vect-sample", "vector-sample"]
+defaultTargets = ["vect-sample", "vector-sample", "matrix-sample"]
+
+[[require]]
+name = "hex-matrix"
+git = "https://github.com/leanprover/hex-matrix.git"
+rev = "9ddb48e6f3749621903c6f47217293fd32770b94"
 
 [[lean_exe]]
 name = "vect-sample"
@@ -9,3 +14,7 @@ root = "VectSample"
 [[lean_exe]]
 name = "vector-sample"
 root = "VectorSample"
+
+[[lean_exe]]
+name = "matrix-sample"
+root = "MatrixSample"
