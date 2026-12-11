@@ -1,4 +1,5 @@
 import HexMatrix.Notation
+import HexRowReduce.Api
 
 open Hex
 
@@ -77,6 +78,23 @@ def product : Matrix Int 3 3 := a * b
 -- #check a * a
 -- Addition requires identical dimensions, not 3 × 4 and 4 × 3.
 -- #check a + b
+
+-- Nullspace computations need a field, so use rational entries.
+-- The third row is the sum of the first two: rank 2, with 4 - 2 = 2 free columns.
+def M : Matrix Rat 3 4 := #m[1, 0, 2, 0;
+                           0, 1, 0, 3;
+                           1, 1, 2, 3]
+
+-- The result has type Vector (Vector Rat 4) (4 - Matrix.rowReduce_rank M).
+def basis := Matrix.nullspace M
+
+#check basis
+#eval basis
+-- #v[#v[-2, 0, 1, 0], #v[0, -3, 0, 1]]
+
+-- Every basis vector is mapped to zero by M.
+#eval basis.map (fun v => M * v)
+-- #v[#v[0, 0, 0], #v[0, 0, 0]]
 
 def main : IO Unit :=
   IO.println (repr product)

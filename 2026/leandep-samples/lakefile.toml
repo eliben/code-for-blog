@@ -3,9 +3,14 @@ version = "0.1.0"
 defaultTargets = ["vect-sample", "vector-sample", "matrix-sample"]
 
 [[require]]
-name = "hex-matrix"
+name = "HexMatrix"
 git = "https://github.com/leanprover/hex-matrix.git"
 rev = "9ddb48e6f3749621903c6f47217293fd32770b94"
+
+[[require]]
+name = "HexRowReduce"
+git = "https://github.com/leanprover/hex-row-reduce.git"
+rev = "69a52b120d8b51925bae4513f8aaf552fcc4170d"
 
 [[lean_exe]]
 name = "vect-sample"
